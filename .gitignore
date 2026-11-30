@@ -1,0 +1,7 @@
+#generated files
+__pycache__/
+.pytest_cache
+
+#generated CSV files
+scan_*.csv 
+locked_test.csv 
