@@ -31,7 +31,8 @@ python main.py HOST [-s START] [-e END] [-t TIMEOUT] [-o OUTPUT]
 |`-s` , `--start` | First Port | 1 |
 |`-e` , `--end` | Last Port | 1024 |
 |`-t` , `--timeout` | Seconds to wait per port | 3.0 | 
-|`-o` , `--output` | CSV Filename | `scan_<host>_<timestamp>.csv` | 
+|`-o` , `--output` | CSV Filename | `scan_<host>_<timestamp>.csv` |
+|`-d` , `--discover` | CIDR range to check for live hosts (instead of HOST) | none |  
 
 Example:
 
@@ -99,6 +100,8 @@ pytest
 - Encrypted ports such as 443 need a TLS handshake before they respond, so they currently return no banner.
 
 - Only open ports are reported, so an empty result can't tell "all closed" from "host unreachable".
+
+- Host discovery probes a few common TCP ports, so it can miss hosts that answer slowly or drop all traffic to those ports.
 
 
 ## Legal Note
