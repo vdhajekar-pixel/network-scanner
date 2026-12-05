@@ -5,18 +5,37 @@ from datetime import datetime
 from scanner import scan_ports
 from validators import validate_ip, validate_port_range
 from exporter import export_to_csv
+from discovery import discover_hosts
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Simple TCP port scanner")
-    parser.add_argument("host",help="target IPv4 address")
+    parser.add_argument("host",nargs="?",help="target IPv4 address")
+    parser.add_argument("-d","--discover",metavar="CIDR",
+                        help= "find live hosts in a range 192.168.79.0/29")
     parser.add_argument("-s","--start",type=int,default=1,help="start port")
     parser.add_argument("-e","--end",type=int,default=1024,help="end port")
     parser.add_argument("-t","--timeout",type=float,default=3.0,help="timeout in seconds")
     parser.add_argument("-o","--output",default=None,help="CSV output filename")
-    return parser.parse_args()
+
+    args = parser.parse_args()
+    if bool(args.host) == bool(args.discover):
+        parser.error("give either a HOST or --discover CIDR, not both or neither")
+    return args
 
 def main() -> None:
     args = parse_args()
+
+    if args.discover:
+        try:
+            alive = discover_hosts(args.discover,timeout=args.timeout)
+        except ValueError as error:
+            print(f"Input error: {error}")
+            return
+        print(f"Live hosts: {len(alive)}")
+        for address in alive:
+            print(address)
+        return
+
 
     try: 
         host = validate_ip(args.host)
